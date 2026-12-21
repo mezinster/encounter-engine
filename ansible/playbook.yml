@@ -216,8 +216,9 @@
     # Rails serves and a plain nginx container does not. Verify with
     # `docker exec kamal-proxy kamal-proxy list`.
     #
-    # The image is pinned by digest (nginx 1.31.8 on Alpine 3.24, pinned
-    # 2026-10-26). It was the floating `nginx:alpine`, and because the task
+    # The image is pinned by digest (nginx 1.31.11, the 1.31.11-alpine tag,
+    # pinned 2026-12-21 for the nginx2root fixes in 1.31.9; 1.31.8 before
+    # that, from 2026-10-26). It was the floating `nginx:alpine`, and because the task
     # below only CREATES the container, the host simply kept whatever that
     # tag meant on the day of creation: 1.31.3 from July, five patch
     # releases behind. A pin makes the version a reviewed fact either way.
@@ -230,7 +231,10 @@
     # nothing); point the route at it with the deploy command above and
     # `--target parked-next:80`; then recreate `parked` on the new digest,
     # point the route back at `parked:80`, and remove `parked-next`. Change
-    # the digest here in the same session.
+    # the digest here in the same session. The separate mezin-redirects
+    # playbook also converges `parked` (and `redirects`) and pins its own copy
+    # of this digest: move both pins together, or the next run of either
+    # playbook puts the other's version back.
 
     - name: Ensure the kamal network exists
       ansible.builtin.command:
@@ -252,7 +256,7 @@
         cmd: >-
           docker run -d --name parked --network kamal --restart unless-stopped
           -v /var/www/parked:/usr/share/nginx/html:ro
-          nginx@sha256:1ef7ca94d7879df82421428ce13bd1eaa412404953859cf7a5b6512c25e67a60
+          nginx@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
       changed_when: true
 
     - name: Enable unattended security upgrades

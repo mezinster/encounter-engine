@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   audit:
-    # On the runner rather than in ci.yml's ruby:3.3.13 container: the issue
+    # On the runner rather than in ci.yml's ruby:3.3.14 container: the issue
     # step needs gh, which the container does not have, and splitting into two
     # jobs would mean passing the report between them as an artifact. Same
     # Ruby either way; bundle-audit only reads the lockfile.
@@ -35,9 +35,9 @@ jobs:
 
       # Same pin as smtp-probe.yml. Its comment explains why the pin has to
       # move with .ruby-version.
-      - uses: ruby/setup-ruby@26e5b7d197ebf60545ee9667bcbace0be11ccaec # v1.334.0
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
-          ruby-version: "3.3.13"
+          ruby-version: "3.3.14"
 
       - name: Install bundler-audit
         run: gem install bundler-audit --no-document

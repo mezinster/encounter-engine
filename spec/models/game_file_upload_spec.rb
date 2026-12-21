@@ -98,6 +98,35 @@ describe GameFileUpload do
     end
   end
 
+  # Active Storage calls Vips.block_untrusted(true) when it loads ruby-vips at
+  # boot (activestorage's lib/active_storage/vips.rb, since Rails 8.1.4.1), and
+  # image_processing >= 2.0 makes the same call when it loads. The setting is
+  # process-wide, so it covers GameFileUpload's direct Vips calls too. Both
+  # halves matter: the block is on, and it costs no accepted format.
+  describe "libvips' unfuzzed loaders" do
+    it "are refused from boot" do
+      # Without the block, libvips hands these HTML bytes to magickload where
+      # the ImageMagick module is installed (it is on a typical dev machine):
+      # the error then names magick, not the format. Where the module is
+      # absent the message is the same either way, so this example can only
+      # fail on a machine that has it.
+      expect {
+        Vips::Image.new_from_file(fixture_path("not-really.jpg"), :access => :sequential)
+      }.to raise_error(Vips::Error, /not a known file format/)
+    end
+
+    # HEIC is proven under the same block in the image itself, by the "Prove
+    # libvips is in the image, with HEIC support" step of images.yml, which
+    # requires image_processing/vips (and so sets the block) before decoding.
+    %w[photo.jpg geotagged.jpg small.png animation.gif].each do |name|
+      it "still decode #{name}" do
+        image = Vips::Image.new_from_file(fixture_path(name), :access => :sequential)
+
+        expect(image.write_to_buffer(".png").bytesize).to be > 0
+      end
+    end
+  end
+
   describe "rejecting" do
     it "a file whose bytes are HTML however it is named" do
       file = upload("not-really.jpg", "image/jpeg")

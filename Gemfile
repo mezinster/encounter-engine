@@ -1,6 +1,6 @@
 source "https://rubygems.org"
 
-ruby "3.3.13"
+ruby "3.3.14"
 
 gem "rails", "8.1.4.1"
 # Floor, not a feature pin: rack 3.2.6 is the version whose Rack::Sendfile
@@ -31,7 +31,16 @@ gem "acts_as_list"
 # to the system libvips through FFI at require time, so an eager require would
 # turn a missing system library into a failure to BOOT rather than a failure to
 # upload. See spec/image_processing_spec.rb.
-gem "image_processing", "~> 1.13", require: false
+#
+# 2.x for its operation-dispatch RCE fixes (2.0.1 through 2.3.1). Since 2.0,
+# ruby-vips is a soft dependency it no longer pulls in, so it is named here —
+# app/models/game_file_upload.rb requires it directly anyway. libvips' unfuzzed
+# loaders (ImageMagick and friends) are refused process-wide from boot -- Active
+# Storage's own lib/active_storage/vips.rb calls Vips.block_untrusted(true) --
+# and spec/models/game_file_upload_spec.rb pins that every accepted format still
+# decodes under it.
+gem "image_processing", "~> 2.3", require: false
+gem "ruby-vips", "~> 2.2", require: false
 gem "bcrypt", "~> 3.1"
 # Claude API, for superadmin-triggered translation of author-written game
 # content. Loaded only when a translation run actually starts -- see

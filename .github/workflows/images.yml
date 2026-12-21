@@ -116,6 +116,9 @@ jobs:
           set -o pipefail
           output=$(docker run --rm -i --entrypoint bundle encounter-engine:test \
             exec ruby <<'RUBY'
+          # image_processing >= 2.0 calls Vips.block_untrusted(true) here, as
+          # Active Storage does at boot -- so the HEIC decode below is also
+          # the proof that heifload survives that block in the shipped image.
           require "image_processing/vips"
           require "base64"
           require "tempfile"

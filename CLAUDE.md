@@ -59,7 +59,7 @@ spec and the `shared.countdown.*` note under Testing for the same pattern. Witho
 specifically, one conversion example in `spec/models/game_file_upload_spec.rb` skips locally and
 **raises in CI**, since the shipped image is built with libheif and the `app-image` job proves it.
 
-Ruby is pinned to **3.3.12** (`.ruby-version`, `Gemfile`), installed via rbenv, and is **not on
+Ruby is pinned to **3.3.14** (`.ruby-version`, `Gemfile`, `Dockerfile`, the CI containers and every `setup-ruby` step), installed via rbenv, and is **not on
 `PATH` in non-login shells**. Prefix commands with:
 
 ```bash
@@ -313,7 +313,7 @@ ruby -ryaml -e 'def leaves(h,p="") h.flat_map { |k,v| v.is_a?(Hash) ? leaves(v,"
   Ruby mirror would agree with itself while the shipped JavaScript stayed broken. Both were
   mutation-tested against the old inline rule and fail with `21 dzień` / `21 day`.
 - **The RSpec CI job installs `node`, and that step is load-bearing.** The job runs inside
-  `container: ruby:3.3.12` — a Debian image with no `node`, and the runner's own `node` is not
+  `container: ruby:3.3.14` — a Debian image with no `node`, and the runner's own `node` is not
   visible from inside a container. `spec/views/countdown_spec.rb` used to guard its Node examples
   with `skip(...)`, so from the day they were written until 2026-08-09 they reported **pending in
   every CI run**, which reads exactly like passing unless you count. They were only ever really

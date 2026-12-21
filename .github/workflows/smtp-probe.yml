@@ -26,9 +26,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # v1.334.0 (was v1.321.0, and before that the v1.245.0 SHA perf-probe.yml
-      # carried). v1.334.0 is the first release whose catalogue has 3.3.13 --
-      # the resolv CVE fix -- so bumping .ruby-version without this pin fails
+      # v1.349.0 (was v1.334.0, v1.321.0, and before that the v1.245.0 SHA
+      # perf-probe.yml carried). 3.3.14 -- the string case-conversion and
+      # regex CVE fixes -- first appears in v1.342.0's catalogue, as 3.3.13
+      # (the resolv fix) first appeared in v1.334.0's; v1.349.0 is simply the
+      # newest release at the time of the bump. Bumping .ruby-version without this pin fails
       # the same way, here, in perf-probe.yml AND in deploy.yml. setup-ruby
       # ships a fixed catalogue of Ruby builds per release, and v1.245.0's
       # predates 3.3.12 -- its list stops at 3.3.8, so it fails with "Unknown
@@ -44,9 +46,9 @@ jobs:
       #
       # Every workflow here carries this same SHA. When bumping Ruby, bump
       # all of them together; when adding a workflow, copy this pin.
-      - uses: ruby/setup-ruby@26e5b7d197ebf60545ee9667bcbace0be11ccaec # v1.334.0
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
-          ruby-version: "3.3.13"
+          ruby-version: "3.3.14"
 
       # Both this workflow and deploy.yml call the same resolver, so the probe
       # cannot end up watching a different vendor than the one production is

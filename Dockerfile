@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-ARG RUBY_VERSION=3.3.13
+ARG RUBY_VERSION=3.3.14
 
 FROM ruby:${RUBY_VERSION}-slim AS build
 RUN apt-get update -qq && \
